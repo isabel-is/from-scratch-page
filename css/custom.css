@@ -1,0 +1,208 @@
+/* General page styling */
+body {
+    background-color: #F8F7F3;
+    color: #26332E;
+    font-family: Arial, sans-serif;
+    line-height: 1.7;
+}
+
+/* Headings */
+h1, h2, h3, h4, h5, h6 {
+    font-family: Georgia, serif;
+    color: #26332E;
+    letter-spacing: 0.5px;
+}
+
+/* Navigation */
+#mainNav, #mainNav.navbar-shrink {
+    background-color: #26332E;
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+#mainNav .navbar-nav .nav-item .nav-link {
+    color: #FFFFFF;
+    font-size: 0.85rem;
+    letter-spacing: 1.5px;
+}
+
+#mainNav .navbar-nav .nav-item .nav-link:hover,
+#mainNav .navbar-nav .nav-item .nav-link.active {
+    color: #D8C29E;
+}
+
+#mainNav .navbar-toggler {
+    background-color: #526B5B;
+}
+
+/* Main header: keeps your existing background image */
+header.masthead {
+    background-color: #26332E;
+    background-blend-mode: multiply;
+    background-position: center;
+    background-size: cover;
+    padding-top: 11rem;
+    padding-bottom: 8rem;
+}
+
+header.masthead .masthead-subheading {
+    font-family: Georgia, serif;
+    font-size: 1.6rem;
+    font-style: normal;
+    color: #FFFFFF;
+}
+
+header.masthead .masthead-heading {
+    font-family: Georgia, serif;
+    font-size: clamp(2.3rem, 5vw, 4rem);
+    line-height: 1.2;
+    letter-spacing: 1px;
+    color: #FFFFFF;
+    text-transform: none !important;
+}
+
+/* Buttons and accent colors */
+.btn-primary {
+    --bs-btn-color: #FFFFFF;
+    --bs-btn-bg: #526B5B;
+    --bs-btn-border-color: #526B5B;
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-hover-bg: #3E5446;
+    --bs-btn-hover-border-color: #3E5446;
+    --bs-btn-active-bg: #3E5446;
+    --bs-btn-active-border-color: #3E5446;
+    --bs-btn-disabled-bg: #526B5B;
+    --bs-btn-disabled-border-color: #526B5B;
+    border-radius: 6px;
+    letter-spacing: 1px;
+}
+
+.btn-xl {
+    padding: 14px 28px;
+    font-size: 0.9rem;
+}
+
+.text-primary {
+    color: #526B5B !important;
+}
+
+.text-muted {
+    color: #5E6862 !important;
+}
+
+/* Page sections */
+.page-section {
+    padding: 4.5rem 0;
+}
+
+.page-section h2.section-heading {
+    font-size: 2.3rem;
+    text-transform: none !important;
+}
+
+.page-section h3.section-subheading {
+    font-family: Arial, sans-serif;
+    font-style: normal;
+    margin-bottom: 2.5rem;
+}
+
+.bg-light {
+    background-color: #EDEFEA !important;
+}
+
+/* What I Do section */
+#services .fa-stack {
+    font-size: 3rem;
+}
+
+#services h4 {
+    font-size: 1.4rem;
+}
+
+#services .list-unstyled li {
+    margin-bottom: 5px;
+}
+
+/* Portfolio */
+#portfolio .portfolio-item {
+    background-color: #FFFFFF;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(38, 51, 46, 0.09);
+    transition: transform 0.2s ease;
+}
+
+#portfolio .portfolio-item:hover {
+    transform: translateY(-4px);
+}
+
+#portfolio .portfolio-item .portfolio-link .portfolio-hover {
+    background-color: rgba(82, 107, 91, 0.85);
+}
+
+#portfolio .portfolio-item .portfolio-caption .portfolio-caption-heading {
+    font-family: Georgia, serif;
+    color: #26332E;
+}
+
+#portfolio .portfolio-item .portfolio-caption .portfolio-caption-subheading {
+    font-style: normal;
+}
+
+/* About timeline */
+.timeline > li .timeline-image {
+    background-color: #526B5B;
+    border-color: #E0E5DE;
+}
+
+.timeline .timeline-image h4 {
+    color: #FFFFFF;
+}
+
+/* Contact section */
+section#contact {
+    background-color: #26332E;
+    background-image: none;
+}
+
+section#contact h2.section-heading,
+section#contact h3.section-subheading {
+    color: #FFFFFF !important;
+}
+
+section#contact .form-control {
+    border-radius: 6px;
+}
+
+section#contact .form-control:focus {
+    border-color: #B49A70;
+    box-shadow: 0 0 0 3px rgba(180, 154, 112, 0.25);
+}
+
+/* Footer */
+.footer {
+    background-color: #EDEFEA;
+    color: #26332E;
+    font-size: 0.85rem;
+}
+
+.footer .btn-social {
+    background-color: #526B5B;
+    border-color: #526B5B;
+}
+
+/* Smaller screens */
+@media (max-width: 767px) {
+    header.masthead {
+        padding-top: 9rem;
+        padding-bottom: 5rem;
+    }
+
+    .page-section {
+        padding: 3rem 0;
+    }
+
+    #services .col-md-4 {
+        margin-bottom: 2rem;
+    }
+}

@@ -1,0 +1,636 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hangman</title>
+
+    <style>
+
+        /* General page styling */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: #f5e7cf;
+            color: #39453D;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 24px 15px;
+        }
+
+        h1 {
+            font-family: Georgia, serif;
+            color: #526B5B;
+            font-size: 48px;
+            margin: 10px 0;
+        }
+
+        p {
+            font-size: 18px;
+        }
+
+        /* Back to Home link */
+        .home-link {
+            display: block;
+            text-align: right;
+            color: #526B5B;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .home-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Main game container */
+        .game {
+            max-width: 650px;
+            margin: 20px auto;
+            padding: 24px;
+            background-color: #fffdf8;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px #00000015;
+        }
+
+        /* Hangman drawing */
+        svg {
+            width: 200px;
+            height: 210px;
+        }
+
+        .part {
+            visibility: hidden;
+        }
+
+        /* Secret word */
+        #word {
+            font-size: clamp(20px, 5vw, 32px);
+            font-weight: bold;
+            letter-spacing: 4px;
+            margin: 20px 0;
+            overflow-wrap: anywhere;
+        }
+
+        /* Hidden hint */
+        #hint {
+            display: none;
+            font-style: italic;
+            color: #526B5B;
+            margin: 10px auto;
+        }
+
+        /* Reveal Hint button */
+        #hint-button {
+            display: none;
+            background-color: #B49A70;
+            color: white;
+            font-size: 16px;
+            padding: 10px 20px;
+            margin: 10px auto;
+        }
+
+        #hint-button:hover {
+            background-color: #947B54;
+        }
+
+        /* QWERTY keyboard */
+        #keyboard {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            margin: 20px auto;
+            max-width: 500px;
+        }
+
+        .keyboard-row {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+            width: 100%;
+        }
+
+        /* General button styling */
+        button {
+            font-family: Arial, sans-serif;
+            font-size: 17px;
+            font-weight: bold;
+            border: none;
+            border-radius: 7px;
+            background-color: #526B5B;
+            color: white;
+            padding: 12px;
+            cursor: pointer;
+        }
+
+        /* Individual keyboard buttons */
+        #keyboard button {
+            width: 42px;
+            min-width: 0;
+            padding: 12px 0;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #26332E;
+        }
+
+        button:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+
+        /* Correct guesses */
+        #keyboard button.correct {
+            background-color: #526B5B;
+            opacity: 0.65;
+        }
+
+        /* Incorrect guesses */
+        #keyboard button.incorrect {
+            background-color: #B66A5E;
+            opacity: 0.65;
+        }
+
+        /* Game results */
+        #message {
+            min-height: 24px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        /* Play Again button */
+        #again {
+            padding: 12px 25px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <a class="home-link" href="fromscratch.html">Back to Home</a>
+
+    <h1>Hangman</h1>
+
+    <p>Guess the secret word before you run out of chances!</p>
+
+    <div class="game">
+
+        <!-- Hangman drawing -->
+        <svg viewBox="0 0 200 210"
+             role="img"
+             aria-label="Hangman drawing"
+             fill="none"
+             stroke="#39453D"
+             stroke-width="4"
+             stroke-linecap="round">
+
+            <!-- Gallows -->
+            <path d="M15 195 H120 M45 195 V15 H145 V40" />
+
+            <!-- Head -->
+            <circle class="part"
+                    cx="145" cy="57" r="17" />
+
+            <!-- Body -->
+            <line class="part"
+                  x1="145" y1="74"
+                  x2="145" y2="125" />
+
+            <!-- Left arm -->
+            <line class="part"
+                  x1="145" y1="85"
+                  x2="115" y2="110" />
+
+            <!-- Right arm -->
+            <line class="part"
+                  x1="145" y1="85"
+                  x2="175" y2="110" />
+
+            <!-- Left leg -->
+            <line class="part"
+                  x1="145" y1="125"
+                  x2="120" y2="160" />
+
+            <!-- Right leg -->
+            <line class="part"
+                  x1="145" y1="125"
+                  x2="170" y2="160" />
+
+        </svg>
+
+        <!-- Hidden word -->
+        <div id="word" aria-live="polite"></div>
+
+        <!-- Remaining guesses -->
+        <p id="chances"></p>
+
+        <!-- Reveal Hint button -->
+        <button id="hint-button" onclick="revealHint()">
+            Reveal Hint
+        </button>
+
+        <!-- Hidden hint -->
+        <p id="hint"></p>
+
+        <!-- QWERTY keyboard -->
+        <div id="keyboard"></div>
+
+        <!-- Winning or losing message -->
+        <p id="message" role="status"></p>
+
+        <!-- Restart button -->
+        <button id="again" onclick="startGame()">
+            Play Again
+        </button>
+
+    </div>
+
+    <script>
+
+        // WORD BANK: 100 words with a maximum of 8 letters.
+
+        const words = [
+
+            // Animals (1-10)
+            { word: "PENGUIN", hint: "A bird that cannot fly" },
+            { word: "ELEPHANT", hint: "A large animal with a trunk" },
+            { word: "GIRAFFE", hint: "An animal with a very long neck" },
+            { word: "DOLPHIN", hint: "An intelligent ocean mammal" },
+            { word: "RABBIT", hint: "An animal with long ears" },
+            { word: "TIGER", hint: "A large striped cat" },
+            { word: "MONKEY", hint: "An animal that often climbs trees" },
+            { word: "TURTLE", hint: "A reptile with a protective shell" },
+            { word: "HAMSTER", hint: "A small pet that runs on a wheel" },
+            { word: "OCTOPUS", hint: "An ocean animal with eight arms" },
+
+            // Nature (11-20)
+            { word: "MOUNTAIN", hint: "A tall natural landform" },
+            { word: "RAINBOW", hint: "Colors that appear after rain" },
+            { word: "FLOWER", hint: "A colorful part of a plant" },
+            { word: "FOREST", hint: "An area filled with trees" },
+            { word: "DESERT", hint: "A very dry environment" },
+            { word: "OCEAN", hint: "A large body of salt water" },
+            { word: "VOLCANO", hint: "A mountain that can erupt" },
+            { word: "GLACIER", hint: "A slowly moving mass of ice" },
+            { word: "SUNSET", hint: "When the sun disappears below the horizon" },
+            { word: "THUNDER", hint: "A loud sound during a storm" },
+
+            // Food (21-30)
+            { word: "PIZZA", hint: "A round dish with sauce and cheese" },
+            { word: "PANCAKE", hint: "A flat breakfast food often served with syrup" },
+            { word: "WAFFLE", hint: "A breakfast food with square pockets" },
+            { word: "COOKIE", hint: "A small sweet baked treat" },
+            { word: "BROWNIE", hint: "A square chocolate dessert" },
+            { word: "POPCORN", hint: "A popular movie theater snack" },
+            { word: "BURGER", hint: "A sandwich often made with a beef patty" },
+            { word: "PASTA", hint: "An Italian food made from dough" },
+            { word: "MUFFIN", hint: "A small baked breakfast treat" },
+            { word: "TACO", hint: "A folded tortilla filled with toppings" },
+
+            // Fruits and vegetables (31-40)
+            { word: "APPLE", hint: "A fruit often associated with teachers" },
+            { word: "BANANA", hint: "A long yellow fruit" },
+            { word: "ORANGE", hint: "A citrus fruit that shares its name with a color" },
+            { word: "PEACH", hint: "A sweet fruit with fuzzy skin" },
+            { word: "CHERRY", hint: "A small red fruit with a pit" },
+            { word: "COCONUT", hint: "A tropical fruit with a hard shell" },
+            { word: "AVOCADO", hint: "The main ingredient in guacamole" },
+            { word: "CARROT", hint: "An orange root vegetable" },
+            { word: "POTATO", hint: "A vegetable used to make fries" },
+            { word: "BROCCOLI", hint: "A green vegetable resembling tiny trees" },
+
+            // Hobbies (41-50)
+            { word: "CROCHET", hint: "A hobby involving yarn and a hook" },
+            { word: "KNITTING", hint: "Making fabric using two needles" },
+            { word: "PAINTING", hint: "Creating art using brushes and color" },
+            { word: "DRAWING", hint: "Creating pictures with pencils or pens" },
+            { word: "READING", hint: "Enjoying books and written stories" },
+            { word: "BAKING", hint: "Making food in an oven" },
+            { word: "HIKING", hint: "Walking along outdoor trails" },
+            { word: "FISHING", hint: "Trying to catch aquatic animals" },
+            { word: "DANCING", hint: "Moving your body to music" },
+            { word: "SEWING", hint: "Joining fabric using a needle and thread" },
+
+            // Household objects (51-60)
+            { word: "BLANKET", hint: "Something cozy that keeps you warm" },
+            { word: "PILLOW", hint: "Something soft to rest your head on" },
+            { word: "MIRROR", hint: "An object that shows your reflection" },
+            { word: "CANDLE", hint: "A wax object with a wick" },
+            { word: "CURTAIN", hint: "Fabric used to cover a window" },
+            { word: "BASKET", hint: "A container often made from woven material" },
+            { word: "CLOCK", hint: "An object that tells time" },
+            { word: "BOTTLE", hint: "A container used to hold liquids" },
+            { word: "TOASTER", hint: "An appliance used to brown bread" },
+            { word: "LADDER", hint: "An object used to climb higher" },
+
+            // School and learning (61-70)
+            { word: "LIBRARY", hint: "A place to borrow books" },
+            { word: "PENCIL", hint: "A writing tool that can be erased" },
+            { word: "NOTEBOOK", hint: "A collection of pages used for writing" },
+            { word: "TEACHER", hint: "Someone who helps students learn" },
+            { word: "SCIENCE", hint: "The study of the natural world" },
+            { word: "HISTORY", hint: "The study of past events" },
+            { word: "ALGEBRA", hint: "A type of math that uses variables" },
+            { word: "CAMPUS", hint: "The grounds of a university" },
+            { word: "STUDENT", hint: "Someone who attends school" },
+            { word: "DIPLOMA", hint: "A document received after graduating" },
+
+            // Music and entertainment (71-80)
+            { word: "GUITAR", hint: "A musical instrument with strings" },
+            { word: "PIANO", hint: "An instrument with black and white keys" },
+            { word: "VIOLIN", hint: "A string instrument played with a bow" },
+            { word: "TRUMPET", hint: "A brass instrument often with three valves" },
+            { word: "DRUM", hint: "An instrument played by striking it" },
+            { word: "CONCERT", hint: "A live musical performance" },
+            { word: "THEATER", hint: "A place to watch plays or movies" },
+            { word: "MOVIE", hint: "A story shown on a screen" },
+            { word: "ACTOR", hint: "Someone who performs as a character" },
+            { word: "MELODY", hint: "A sequence of musical notes" },
+
+            // Travel and transportation (81-90)
+            { word: "AIRPLANE", hint: "A vehicle that flies through the sky" },
+            { word: "BICYCLE", hint: "A vehicle with two wheels and pedals" },
+            { word: "TRAIN", hint: "A vehicle that travels on tracks" },
+            { word: "SAILBOAT", hint: "A boat powered by the wind" },
+            { word: "AIRPORT", hint: "A place where airplanes take off and land" },
+            { word: "SUITCASE", hint: "A container used to pack clothes for travel" },
+            { word: "PASSPORT", hint: "A document used for international travel" },
+            { word: "HOTEL", hint: "A place to stay while traveling" },
+            { word: "ISLAND", hint: "Land completely surrounded by water" },
+            { word: "JOURNEY", hint: "Traveling from one place to another" },
+
+            // Miscellaneous (91-100)
+            { word: "PUZZLE", hint: "A problem or game that requires solving" },
+            { word: "DIAMOND", hint: "A valuable and extremely hard gemstone" },
+            { word: "SNOWMAN", hint: "A figure built from snow" },
+            { word: "BALLOON", hint: "A rubber object filled with air or helium" },
+            { word: "TREASURE", hint: "A collection of valuable items" },
+            { word: "CASTLE", hint: "A fortified building often associated with royalty" },
+            { word: "ROCKET", hint: "A vehicle used to launch into space" },
+            { word: "PLANET", hint: "A large object that orbits a star" },
+            { word: "GALAXY", hint: "A vast collection of stars" },
+            { word: "COMPASS", hint: "A tool used to determine direction" }
+
+        ];
+
+
+        // GAME VARIABLES
+
+        let secretWord = "";
+        let guessedLetters = [];
+        let mistakes = 0;
+        let gameOver = false;
+        let hintRevealed = false;
+
+        const maxMistakes = 6;
+
+        const keyboard = document.getElementById("keyboard");
+        const parts = document.querySelectorAll(".part");
+        const hint = document.getElementById("hint");
+        const hintButton = document.getElementById("hint-button");
+
+
+        // START OR RESTART THE GAME
+
+        function startGame() {
+
+            // Prevent the same word from appearing twice in a row.
+            const choices = words.filter(
+                item => item.word !== secretWord
+            );
+
+            // Select a random word.
+            const selected = choices[
+                Math.floor(Math.random() * choices.length)
+            ];
+
+            secretWord = selected.word;
+
+            // Reset the game variables.
+            guessedLetters = [];
+            mistakes = 0;
+            gameOver = false;
+            hintRevealed = false;
+
+            // Set the hint but keep it hidden.
+            hint.textContent = "Hint: " + selected.hint;
+            hint.style.display = "none";
+
+            // Hide the Reveal Hint button.
+            hintButton.style.display = "none";
+
+            // Clear the previous game message.
+            document.getElementById("message").textContent = "";
+
+            // Remove the previous keyboard.
+            keyboard.innerHTML = "";
+
+            // Define the QWERTY keyboard layout.
+            const rows = [
+                "QWERTYUIOP",
+                "ASDFGHJKL",
+                "ZXCVBNM"
+            ];
+
+            // Create each keyboard row.
+            for (const letters of rows) {
+
+                const row = document.createElement("div");
+
+                row.className = "keyboard-row";
+
+                // Create a button for each letter in the row.
+                for (const letter of letters) {
+
+                    const button = document.createElement("button");
+
+                    button.textContent = letter;
+
+                    button.addEventListener("click", () => guess(letter));
+
+                    row.appendChild(button);
+                }
+
+                keyboard.appendChild(row);
+            }
+
+            updateGame();
+        }
+
+
+        // PROCESS A GUESS
+
+        function guess(letter) {
+
+            // Ignore guesses if the game is over.
+            if (gameOver) {
+                return;
+            }
+
+            // Ignore letters that have already been guessed.
+            if (guessedLetters.includes(letter)) {
+                return;
+            }
+
+            // Add the letter to the guessed letters list.
+            guessedLetters.push(letter);
+
+            // Add a mistake if the letter is incorrect.
+            if (!secretWord.includes(letter)) {
+                mistakes++;
+            }
+
+            updateGame();
+        }
+
+
+        // REVEAL THE HINT
+
+        function revealHint() {
+
+            // Only reveal the hint after four incorrect guesses.
+            if (mistakes >= 4 && !gameOver) {
+
+                hintRevealed = true;
+
+                // Show the hint.
+                hint.style.display = "block";
+
+                // Hide the button after it has been clicked.
+                hintButton.style.display = "none";
+            }
+        }
+
+
+        // UPDATE THE GAME DISPLAY
+
+        function updateGame() {
+
+            // Create the hidden word.
+            const display = [];
+
+            for (const letter of secretWord) {
+
+                if (guessedLetters.includes(letter)) {
+                    display.push(letter);
+                } else {
+                    display.push("_");
+                }
+            }
+
+            // Display the word with spaces between letters.
+            document.getElementById("word").textContent =
+                display.join(" ");
+
+            // Display the remaining chances.
+            document.getElementById("chances").textContent =
+                "Chances remaining: " + (maxMistakes - mistakes);
+
+            // Reveal a body part for every incorrect guess.
+            parts.forEach((part, index) => {
+
+                if (index < mistakes) {
+                    part.style.visibility = "visible";
+                } else {
+                    part.style.visibility = "hidden";
+                }
+            });
+
+
+            // CHECK IF THE PLAYER WON
+
+            if (!display.includes("_")) {
+
+                document.getElementById("message").textContent =
+                    "You won! Great job!";
+
+                document.getElementById("message").style.color =
+                    "#526B5B";
+
+                gameOver = true;
+            }
+
+
+            // CHECK IF THE PLAYER LOST
+
+            else if (mistakes >= maxMistakes) {
+
+                document.getElementById("message").textContent =
+                    "Game over! The word was " + secretWord + ".";
+
+                document.getElementById("message").style.color =
+                    "#B66A5E";
+
+                // Reveal the complete word.
+                document.getElementById("word").textContent =
+                    secretWord.split("").join(" ");
+
+                gameOver = true;
+            }
+
+
+            // SHOW THE HINT BUTTON AFTER FOUR INCORRECT GUESSES
+
+            if (mistakes >= 4 && !gameOver && !hintRevealed) {
+
+                hintButton.style.display = "block";
+
+            } else {
+
+                hintButton.style.display = "none";
+            }
+
+
+            // UPDATE THE KEYBOARD BUTTONS
+
+            const buttons = keyboard.querySelectorAll("button");
+
+            for (const button of buttons) {
+
+                const letter = button.textContent;
+
+                // Disable previously guessed letters.
+                button.disabled =
+                    gameOver || guessedLetters.includes(letter);
+
+                // Color correct and incorrect guesses.
+                if (guessedLetters.includes(letter)) {
+
+                    if (secretWord.includes(letter)) {
+                        button.classList.add("correct");
+                    } else {
+                        button.classList.add("incorrect");
+                    }
+                }
+            }
+        }
+
+
+        // ALLOW PHYSICAL KEYBOARD INPUT
+
+        document.addEventListener("keydown", event => {
+
+            if (
+                !event.ctrlKey &&
+                !event.metaKey &&
+                !event.altKey &&
+                /^[a-z]$/i.test(event.key)
+            ) {
+                guess(event.key.toUpperCase());
+            }
+        });
+
+
+        // START THE FIRST GAME
+
+        startGame();
+
+    </script>
+
+</body>
+</html>

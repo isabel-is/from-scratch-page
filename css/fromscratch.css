@@ -1,0 +1,231 @@
+/* General page styling */
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    background-color: #f5e7cf;
+    color: #39453D;
+    font-family: Arial, sans-serif;
+    font-size: 18px;
+    text-align: center;
+    line-height: 1.7;
+}
+
+/* General anchor styling */
+a {
+    color: #526B5B;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+a:hover {
+    color: #26332E;
+    text-decoration: underline;
+}
+
+/* Headings */
+h1, h2, h3, h4, h5 {
+    font-family: Georgia, serif;
+    font-weight: bold;
+    text-align: center;
+}
+
+h1 {
+    font-size: 48px;
+}
+
+h2 {
+    font-size: 32px;
+    color: #526B5B;
+}
+
+h3 {
+    font-size: 24px;
+    color: #526B5B;
+}
+
+h4 {
+    font-size: 32px;
+    color: #526B5B;
+}
+
+/* Navigation */
+nav {
+    background-color: #26332E;
+    padding: 20px;
+}
+
+nav a {
+    display: inline-block;
+    color: white;
+    font-weight: bold;
+    text-decoration: none;
+    margin: 5px 15px;
+}
+
+nav a:hover {
+    color: #D8C29E;
+    text-decoration: underline;
+}
+
+/* Header */
+header {
+    background-color: #526B5B;
+    color: white;
+    padding: 70px 20px;
+}
+
+/* Content sections */
+.section {
+    padding: 40px 20px;
+}
+
+.alternate {
+    background-color: #EDEFEA;
+}
+
+p {
+    max-width: 750px;
+    margin: 15px auto;
+}
+
+/* Center images */
+img {
+    display: block;
+    margin: 20px auto;
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+}
+
+/* Center lists and their markers */
+ol, ul {
+    list-style-position: inside;
+    padding-left: 0;
+    margin: 20px auto;
+}
+
+li {
+    margin: 8px 0;
+    font-size: 20px;
+}
+
+/* Project gallery */
+.gallery {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 25px;
+}
+
+/* Individual project cards */
+.project {
+    background-color: white;
+    width: 280px;
+    max-width: 100%;
+    padding: 15px;
+    box-sizing: border-box;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Project images */
+.project img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    margin: 0 auto;
+}
+
+/* Center videos */
+.video {
+    max-width: 750px;
+    margin: 25px auto;
+}
+
+iframe {
+    display: block;
+    width: 100%;
+    max-width: 750px;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    margin: 20px auto;
+    border: none;
+    border-radius: 10px;
+}
+
+/* Back to top */
+.back-to-top {
+    padding: 30px;
+}
+
+.back-to-top a {
+    color: #526B5B;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.back-to-top a:hover {
+    color: #26332E;
+    text-decoration: underline;
+}
+
+/* Top-right navigation links */
+.top-links {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    text-align: right;
+}
+
+.top-links a {
+    display: block;
+    color: #526B5B;
+    font-weight: bold;
+    text-decoration: none;
+    margin-bottom: 5px;
+}
+
+.top-links a:hover {
+    color: #26332E;
+    text-decoration: underline;
+}
+
+/* Footer */
+footer {
+    background-color: #26332E;
+    color: white;
+    padding: 20px;
+}
+h5 {
+    font-family: Georgia, serif;
+    font-weight: bold;
+    font-size: 32px;
+    color: #526B5B;
+    text-align: center;
+}
+/* Center Tableau dashboard */
+.tableauPlaceholder {
+    position: relative;
+    width: 90%;
+    max-width: 1000px;
+    margin: 20px auto;
+}
+
+/* Center Tableau iframe */
+.tableauPlaceholder iframe {
+    display: block;
+    margin: 0 auto;
+    max-width: 100%;
+    border: none;
+}
+#woobles {
+    padding-bottom: 0;
+    margin-bottom: 5px;
+}
+
+#woobles + p {
+    margin-top: 5px;
+}
